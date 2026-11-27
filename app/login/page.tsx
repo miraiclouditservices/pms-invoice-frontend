@@ -1,20 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import Link from 'next/link';
 import Image from 'next/image';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('admin@miraiclouditservices.com');
-  const [password, setPassword] = useState('Password@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const savedEmail = localStorage.getItem('pms_remembered_email');
+      if (savedEmail) {
+        setEmail(savedEmail);
+        setRememberMe(true);
+      }
+    } catch {
+      // Ignore localStorage errors
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,6 +35,16 @@ export default function LoginPage() {
     try {
       const success = await login(email, password);
       if (success) {
+        try {
+          if (rememberMe) {
+            localStorage.setItem('pms_remembered_email', email);
+          } else {
+            localStorage.removeItem('pms_remembered_email');
+          }
+        } catch {
+          // Ignore localStorage errors
+        }
+
         const savedUserStr = localStorage.getItem('pms_user');
         const savedUser = savedUserStr ? JSON.parse(savedUserStr) : null;
         if (savedUser?.primaryRole?.toUpperCase() === 'TAX_INVOICE_USER') {
@@ -85,25 +107,26 @@ export default function LoginPage() {
         >
           {/* White Rounded Card */}
           <div
-            className="bg-white p-4 p-sm-4 p-md-4"
+            className="bg-white"
             style={{
-              borderRadius: '26px',
+              padding: '38px 32px',
+              borderRadius: '24px',
               boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.6)'
             }}
           >
-            <div className="text-center mb-3">
+            <div className="text-center mb-4">
               <h3
                 className="fw-bold mb-1"
                 style={{
                   color: '#1E242E',
                   fontFamily: "'Poppins', sans-serif",
-                  fontSize: '1.65rem',
+                  fontSize: '1.75rem',
                   letterSpacing: '-0.02em'
                 }}
               >
-                Agent Login
+                Login
               </h3>
-              <p className="text-secondary small mb-0" style={{ color: '#8A92A6', fontSize: '0.82rem' }}>
+              <p className="text-secondary small mb-0" style={{ color: '#8A92A6', fontSize: '0.85rem' }}>
                 Please enter your details
               </p>
             </div>
@@ -126,14 +149,15 @@ export default function LoginPage() {
 
             <form onSubmit={handleLogin}>
               {/* Email Address Input */}
-              <div className="mb-3.5">
+              <div className="mb-3">
                 <label
                   htmlFor="login-email"
-                  className="form-label d-block mb-1.5 fw-semibold"
+                  className="form-label d-block fw-semibold"
                   style={{
-                    fontSize: '0.82rem',
+                    fontSize: '0.84rem',
                     color: '#334155',
-                    letterSpacing: '0.01em'
+                    letterSpacing: '0.01em',
+                    marginBottom: '7px'
                   }}
                 >
                   Email Address
@@ -143,7 +167,7 @@ export default function LoginPage() {
                     className="position-absolute top-50 translate-middle-y text-secondary d-flex align-items-center justify-content-center pointer-events-none"
                     style={{ left: '14px', width: '20px', height: '20px', color: '#64748B' }}
                   >
-                    <i className="bi bi-envelope" style={{ fontSize: '1rem' }}></i>
+                    <i className="bi bi-envelope" style={{ fontSize: '1.05rem' }}></i>
                   </span>
                   <input
                     id="login-email"
@@ -155,7 +179,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     style={{
-                      height: '46px',
+                      height: '48px',
                       paddingLeft: '44px',
                       paddingRight: '14px',
                       borderRadius: '12px',
@@ -181,13 +205,13 @@ export default function LoginPage() {
               </div>
 
               {/* Password Input with Show/Hide Toggle */}
-              <div className="mb-3.5">
-                <div className="d-flex align-items-center justify-content-between mb-1.5">
+              <div className="mb-3">
+                <div className="d-flex align-items-center justify-content-between mb-1">
                   <label
                     htmlFor="login-password"
                     className="form-label mb-0 fw-semibold"
                     style={{
-                      fontSize: '0.82rem',
+                      fontSize: '0.84rem',
                       color: '#334155',
                       letterSpacing: '0.01em'
                     }}
@@ -202,7 +226,7 @@ export default function LoginPage() {
                     }}
                     className="text-decoration-none fw-semibold"
                     style={{
-                      fontSize: '0.78rem',
+                      fontSize: '0.8rem',
                       color: '#2563EB',
                       transition: 'color 0.15s ease'
                     }}
@@ -215,7 +239,7 @@ export default function LoginPage() {
                     className="position-absolute top-50 translate-middle-y text-secondary d-flex align-items-center justify-content-center pointer-events-none"
                     style={{ left: '14px', width: '20px', height: '20px', color: '#64748B' }}
                   >
-                    <i className="bi bi-shield-lock" style={{ fontSize: '1rem' }}></i>
+                    <i className="bi bi-shield-lock" style={{ fontSize: '1.05rem' }}></i>
                   </span>
                   <input
                     id="login-password"
@@ -227,7 +251,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     style={{
-                      height: '46px',
+                      height: '48px',
                       paddingLeft: '44px',
                       paddingRight: '44px',
                       borderRadius: '12px',
@@ -280,7 +304,7 @@ export default function LoginPage() {
                     onChange={(e) => setRememberMe(e.target.checked)}
                     style={{ cursor: 'pointer', width: '16px', height: '16px', borderRadius: '4px' }}
                   />
-                  <label className="form-check-label user-select-none mb-0 fw-medium" htmlFor="rememberMe" style={{ color: '#64748B', cursor: 'pointer', fontSize: '0.82rem' }}>
+                  <label className="form-check-label user-select-none mb-0 fw-medium" htmlFor="rememberMe" style={{ color: '#64748B', cursor: 'pointer', fontSize: '0.84rem' }}>
                     Keep me signed in
                   </label>
                 </div>
@@ -293,7 +317,7 @@ export default function LoginPage() {
                 className="btn w-100 text-white d-flex align-items-center justify-content-center gap-2 shadow-sm"
                 style={{
                   backgroundColor: '#0F172A',
-                  height: '46px',
+                  height: '48px',
                   borderRadius: '12px',
                   fontWeight: 600,
                   fontSize: '0.95rem',
@@ -316,27 +340,6 @@ export default function LoginPage() {
                     <i className="bi bi-arrow-right"></i>
                   </>
                 )}
-              </button>
-
-              {/* Quick Fill Mirai Cloud Account */}
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('admin@miraiclouditservices.com');
-                  setPassword('Password@123');
-                }}
-                className="btn btn-sm w-100 mt-2.5 d-flex align-items-center justify-content-center gap-1.5 border-0"
-                style={{
-                  backgroundColor: '#F0FDF4',
-                  color: '#166534',
-                  borderRadius: '10px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  padding: '7px 12px'
-                }}
-              >
-                <i className="bi bi-lightning-charge-fill text-success"></i>
-                <span>Quick Fill: Mirai Cloud IT Solutions</span>
               </button>
             </form>
           </div>
