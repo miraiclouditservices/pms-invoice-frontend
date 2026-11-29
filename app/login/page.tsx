@@ -52,6 +52,8 @@ export default function LoginPage() {
         } else {
           router.push('/dashboard');
         }
+      } else {
+        setError('Login failed. Please check your credentials.');
       }
     } catch (err: any) {
       setError(err.message || 'Invalid username or password.');

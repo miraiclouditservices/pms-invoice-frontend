@@ -151,7 +151,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return false;
     } catch (err: any) {
-      throw new Error(err.response?.data?.message || 'Login failed');
+      if (err.response?.status === 503) {
+        throw new Error('Backend service is suspended (HTTP 503 on Render). Please check your Render dashboard or run the local backend.');
+      } else if (err.response?.status === 502) {
+        throw new Error('Backend service is waking up or temporarily unavailable (HTTP 502). Please retry in a moment.');
+      } else if (err.code === 'ERR_NETWORK') {
+        throw new Error('Network error: Unable to connect to the backend server.');
+      }
+      throw new Error(err.response?.data?.message || err.message || 'Invalid username or password.');
     }
   };
 

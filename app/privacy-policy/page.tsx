@@ -9,7 +9,7 @@ export const metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-vh-100" style={{ backgroundColor: '#F8FAFC', color: '#1E293B', fontFamily: 'Inter, sans-serif' }}>
-      
+
       {/* Top Header Bar */}
       <header className="border-bottom sticky-top" style={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', zIndex: 100 }}>
         <div className="container py-3 d-flex align-items-center justify-content-between" style={{ maxWidth: '960px' }}>
@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
 
       {/* Main Container */}
       <main className="container py-4 py-md-5" style={{ maxWidth: '960px' }}>
-        
+
         {/* Document Card */}
         <div
           className="card border-0 shadow-sm rounded-4 p-4 p-md-5"
@@ -44,13 +44,13 @@ export default function PrivacyPolicyPage() {
             boxShadow: '0 4px 25px rgba(15, 23, 42, 0.05)',
           }}
         >
-          
+
           {/* Header Section */}
           <div className="border-bottom pb-4 mb-4" style={{ borderColor: '#E2E8F0' }}>
             <h1 className="fw-bold text-dark mb-3" style={{ fontSize: 'calc(1.4rem + 1vw)', letterSpacing: '-0.02em' }}>
               Privacy Policy &ndash; Mirai PMS
             </h1>
-            
+
             <div className="d-flex flex-wrap align-items-center gap-3 gap-md-4 pt-1 text-muted" style={{ fontSize: '0.9rem' }}>
               <div className="d-inline-flex align-items-center">
                 <i className="bi bi-calendar3 text-primary me-2" style={{ fontSize: '1.05rem' }}></i>
@@ -355,7 +355,7 @@ export default function PrivacyPolicyPage() {
                 Users may request deletion of their account and associated personal information by contacting:
               </p>
               <div className="p-3 rounded-3 my-3" style={{ backgroundColor: '#F8FAFC', border: '1px solid #CBD5E1' }}>
-                <p className="mb-1"><strong>Email:</strong> <a href="mailto:admin@miraiclouditservices.com" className="text-primary text-decoration-none">admin@miraiclouditservices.com</a></p>
+                <p className="mb-1"><strong>Email:</strong> <a href="mailto:support@miraiclouditservices.com" className="text-primary text-decoration-none">support@miraiclouditservices.com</a></p>
                 <p className="mb-0"><strong>Subject:</strong> Account Deletion Request</p>
               </div>
               <p className="mb-2">
@@ -383,7 +383,7 @@ export default function PrivacyPolicyPage() {
                 The application is not directed specifically toward children. We do not knowingly design or market Mirai PMS to children.
               </p>
               <p className="mb-0">
-                If you believe that personal information belonging to a child has been provided to us without appropriate authorization, please contact us at: <a href="mailto:admin@miraiclouditservices.com" className="text-primary text-decoration-none">admin@miraiclouditservices.com</a>
+                If you believe that personal information belonging to a child has been provided to us without appropriate authorization, please contact us at: <a href="mailto:support@miraiclouditservices.com" className="text-primary text-decoration-none">support@miraiclouditservices.com</a>
               </p>
             </section>
 
@@ -484,7 +484,7 @@ export default function PrivacyPolicyPage() {
 
             {/* 17. Contact Us & 18. Application Information */}
             <div className="row g-3 pt-2">
-              
+
               <div className="col-12 col-md-6">
                 <div className="p-4 rounded-3 h-100" style={{ backgroundColor: '#F8FAFC', border: '1px solid #CBD5E1' }}>
                   <h2 className="h6 fw-bold text-dark mb-2">17. Contact Us</h2>
