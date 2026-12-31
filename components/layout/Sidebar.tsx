@@ -528,18 +528,19 @@ const SidebarComponent: React.FC<SidebarProps> = ({ isOpen = false, onClose }) =
       ],
     });
 
-    sections.push({
-      title: 'Tax Invoice Management',
-      items: [
-        { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: Gauge },
-        { name: 'All Invoices', href: '/invoices', icon: Receipt },
-        { name: 'Create Invoice', href: '/invoices/create', icon: PlusCircle },
-        { name: 'Customers', href: '/invoices/customers', icon: Users },
-        { name: 'Payment Transactions', href: '/invoices/payments', icon: CreditCard },
-        { name: 'Email History', href: '/invoices/emails', icon: Mail },
-        { name: 'Invoice Settings', href: '/invoices/settings', icon: SlidersHorizontal },
-      ],
-    });
+    // Tax Invoice Management section hidden temporarily
+    // sections.push({
+    //   title: 'Tax Invoice Management',
+    //   items: [
+    //     { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: Gauge },
+    //     { name: 'All Invoices', href: '/invoices', icon: Receipt },
+    //     { name: 'Create Invoice', href: '/invoices/create', icon: PlusCircle },
+    //     { name: 'Customers', href: '/invoices/customers', icon: Users },
+    //     { name: 'Payment Transactions', href: '/invoices/payments', icon: CreditCard },
+    //     { name: 'Email History', href: '/invoices/emails', icon: Mail },
+    //     { name: 'Invoice Settings', href: '/invoices/settings', icon: SlidersHorizontal },
+    //   ],
+    // });
 
     sections.push({
       title: typeConfig.servicesTitle,
