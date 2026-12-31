@@ -75,7 +75,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const socketUrl =
       process.env.NEXT_PUBLIC_SOCKET_URL ||
       process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ||
-      'https://pms-invoice-backend-2e6w.onrender.com';
+      'https://pms-invoice-backend-mzf0.onrender.com';
 
     const socketInstance = io(socketUrl, {
       transports: ['websocket', 'polling']

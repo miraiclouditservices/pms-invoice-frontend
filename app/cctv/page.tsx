@@ -82,7 +82,7 @@ export default function CctvCommandCenterPage() {
       if (res.data?.success) {
         setStreamModal({
           device,
-          streamUrl: `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'https://pms-invoice-backend-2e6w.onrender.com'}${res.data.data.liveStreamUrl}`,
+          streamUrl: `${process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'https://pms-invoice-backend-mzf0.onrender.com'}${res.data.data.liveStreamUrl}`,
           token: res.data.data.sessionToken
         });
       }
