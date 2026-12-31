@@ -2,12 +2,14 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { apiClient } from '../../lib/apiClient';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ErrorState } from '../../components/common/ErrorState';
 
 export default function AgreementsPage() {
+  const router = useRouter();
   const [agreements, setAgreements] = useState<any[]>([]);
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -347,7 +349,7 @@ export default function AgreementsPage() {
           title="No Agreements Found"
           description="There are no contract agreements matching the selected filter criteria."
           actionText="Create New Occupancy"
-          onAction={() => window.location.href = '/occupancies/new'}
+          onAction={() => router.push('/occupancies/new')}
         />
       ) : (
         <div className="card shadow-sm border-0">

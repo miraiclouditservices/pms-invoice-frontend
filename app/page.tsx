@@ -1002,9 +1002,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 7. CONTACT US SECTION (EXACT REPLICA OF IMAGE 2) */}
-      <section id="contact" className="py-5 py-lg-6 bg-white border-top">
-        <div className="container-xl py-2 py-md-4">
+      {/* 7. CONTACT US SECTION */}
+      <section id="contact" className="py-5 bg-white border-top">
+        <div className="container-xl py-3 py-md-5">
           <div className="row g-5 align-items-start">
             {/* Left Column: Contact details + Map */}
             <div className="col-12 col-lg-5">
@@ -1014,33 +1014,33 @@ export default function LandingPage() {
               <h2 className="fw-bolder text-dark mb-3" style={{ fontSize: 'clamp(1.55rem, 2.3vw, 2rem)', fontFamily: "'Poppins', sans-serif", lineHeight: 1.25, letterSpacing: '-0.02em' }}>
                 Let&apos;s build smarter infrastructure together.
               </h2>
-              <p className="text-secondary mb-4" style={{ fontSize: '0.96rem', lineHeight: 1.6, maxWidth: '440px' }}>
+              <p className="text-secondary mb-4 pb-2" style={{ fontSize: '0.96rem', lineHeight: 1.65, maxWidth: '440px' }}>
                 Tell us about your goals and our team will help you find the right technology path forward.
               </p>
 
               {/* Contact Details List */}
-              <div className="d-flex flex-column gap-3.5 mb-4">
+              <div className="d-flex flex-column mb-4 pb-2" style={{ gap: '20px' }}>
                 {/* Email */}
-                <div className="d-flex align-items-start gap-3">
-                  <div className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5" style={{ width: 42, height: 42 }}>
+                <div className="d-flex align-items-center gap-3">
+                  <div className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 44, height: 44 }}>
                     <i className="bi bi-envelope fs-5"></i>
                   </div>
-                  <div>
-                    <span className="text-muted small d-block" style={{ fontSize: '0.75rem' }}>Email</span>
-                    <a href="mailto:info@miraiclouditservices.com" className="fw-semibold text-dark text-decoration-none hover-primary" style={{ fontSize: '0.94rem' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <span className="text-muted d-block" style={{ fontSize: '0.76rem', lineHeight: 1.3, marginBottom: '2px' }}>Email</span>
+                    <a href="mailto:info@miraiclouditservices.com" className="fw-semibold text-dark text-decoration-none hover-primary d-block text-break" style={{ fontSize: '0.95rem', lineHeight: 1.4 }}>
                       info@miraiclouditservices.com
                     </a>
                   </div>
                 </div>
 
                 {/* Phone */}
-                <div className="d-flex align-items-start gap-3">
-                  <div className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5" style={{ width: 42, height: 42 }}>
+                <div className="d-flex align-items-center gap-3">
+                  <div className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 44, height: 44 }}>
                     <i className="bi bi-telephone fs-5"></i>
                   </div>
-                  <div>
-                    <span className="text-muted small d-block" style={{ fontSize: '0.75rem' }}>Phone</span>
-                    <a href="tel:+919100218218" className="fw-semibold text-dark text-decoration-none hover-primary" style={{ fontSize: '0.94rem' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <span className="text-muted d-block" style={{ fontSize: '0.76rem', lineHeight: 1.3, marginBottom: '2px' }}>Phone</span>
+                    <a href="tel:+919100218218" className="fw-semibold text-dark text-decoration-none hover-primary d-block" style={{ fontSize: '0.95rem', lineHeight: 1.4 }}>
                       +91 91002 18218
                     </a>
                   </div>
@@ -1048,12 +1048,12 @@ export default function LandingPage() {
 
                 {/* Office */}
                 <div className="d-flex align-items-start gap-3">
-                  <div className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5" style={{ width: 42, height: 42 }}>
+                  <div className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 44, height: 44 }}>
                     <i className="bi bi-geo-alt fs-5"></i>
                   </div>
-                  <div>
-                    <span className="text-muted small d-block" style={{ fontSize: '0.75rem' }}>Office</span>
-                    <span className="fw-semibold text-dark" style={{ fontSize: '0.92rem', lineHeight: 1.45 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <span className="text-muted d-block" style={{ fontSize: '0.76rem', lineHeight: 1.3, marginBottom: '2px' }}>Office</span>
+                    <span className="fw-semibold text-dark d-block" style={{ fontSize: '0.93rem', lineHeight: 1.55 }}>
                       Kalki chambers A Block 108, NH 65, widia colony Miyapur, Hyderabad, India, 502032
                     </span>
                   </div>
@@ -1066,7 +1066,7 @@ export default function LandingPage() {
                   href="https://maps.google.com/?q=Kalki+chambers+A+Block+108+NH+65+widia+colony+Miyapur+Hyderabad+502032"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-sm btn-light border bg-white rounded-2 position-absolute shadow-sm d-inline-flex align-items-center gap-1.5 fw-semibold"
+                  className="btn btn-sm btn-light border bg-white rounded-2 position-absolute shadow-sm d-inline-flex align-items-center gap-2 px-2 py-1 fw-semibold"
                   style={{ top: 12, left: 12, zIndex: 5, fontSize: '0.75rem', color: '#1D4ED8', textDecoration: 'none' }}
                 >
                   <span>Open in Maps</span>
@@ -1294,7 +1294,7 @@ export default function LandingPage() {
               <h6 className="fw-bold text-white mb-3 small text-uppercase" style={{ letterSpacing: '0.04em' }}>
                 Get in touch
               </h6>
-              <ul className="list-unstyled d-flex flex-column gap-2.5 small mb-0" style={{ fontSize: '0.88rem' }}>
+              <ul className="list-unstyled d-flex flex-column gap-3 small mb-0" style={{ fontSize: '0.88rem' }}>
                 <li className="d-flex align-items-center gap-2">
                   <i className="bi bi-envelope text-primary flex-shrink-0"></i>
                   <a href="mailto:info@miraiclouditservices.com" className="text-decoration-none" style={{ color: '#94A3B8' }}>
@@ -1308,8 +1308,8 @@ export default function LandingPage() {
                   </a>
                 </li>
                 <li className="d-flex align-items-start gap-2">
-                  <i className="bi bi-geo-alt text-primary flex-shrink-0 mt-0.5"></i>
-                  <span style={{ color: '#94A3B8', lineHeight: 1.45 }}>
+                  <i className="bi bi-geo-alt text-primary flex-shrink-0 mt-1"></i>
+                  <span style={{ color: '#94A3B8', lineHeight: 1.5 }}>
                     Kalki chambers A Block 108, NH 65, widia colony Miyapur, Hyderabad, India, 502032
                   </span>
                 </li>

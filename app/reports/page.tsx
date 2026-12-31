@@ -57,7 +57,7 @@ export default function ReportsPage() {
     };
   }, [dateRange]);
 
-  const loadReports = async () => {
+  const loadReports = async (signal?: AbortSignal, bypassCache = false) => {
     setLoading(true);
     try {
       const params: any = {};
@@ -69,19 +69,30 @@ export default function ReportsPage() {
         params.endDate = endDate;
       }
 
-      const res = await apiClient.get('/operations/reports', { params });
-      if (res.data.success) {
+      const res = await apiClient.get('/operations/reports', {
+        params,
+        signal,
+        ...(bypassCache ? { headers: { 'x-bypass-cache': '1' } } : {}),
+      });
+      if (!signal?.aborted && res.data.success) {
         setData(res.data.data);
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError' || signal?.aborted) {
+        return;
+      }
       console.error('Failed to load operational analytics', err);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    loadReports();
+    const controller = new AbortController();
+    loadReports(controller.signal);
+    return () => controller.abort();
   }, [selectedPropertyId, dateRange]);
 
   // Modern Export via Direct CSV Stream
@@ -194,7 +205,7 @@ export default function ReportsPage() {
         <div className="d-flex align-items-center gap-2 position-relative">
           <button
             type="button"
-            onClick={loadReports}
+            onClick={() => loadReports(undefined, true)}
             disabled={loading}
             className="btn btn-outline-secondary d-flex align-items-center gap-2"
             style={{ borderRadius: '8px', fontSize: '0.85rem', height: '38px' }}

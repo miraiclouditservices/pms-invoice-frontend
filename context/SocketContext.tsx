@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { apiClient } from '../lib/apiClient';
@@ -47,9 +47,9 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [notifications, setNotifications] = useState<CctvAlert[]>([]);
   const [unreadCctvCount, setUnreadCctvCount] = useState<number>(0);
 
-  const clearNotifications = () => {
+  const clearNotifications = useCallback(() => {
     setNotifications([]);
-  };
+  }, []);
 
   const refreshUnreadCount = useCallback(async () => {
     try {
@@ -57,19 +57,26 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (res.data?.success) {
         setUnreadCctvCount(res.data.data.unreadCount || 0);
       }
-    } catch (e) {
-      // ignore
+    } catch {
+      // ignore transient network errors
     }
   }, []);
 
   useEffect(() => {
-    if (user?._id) {
-      refreshUnreadCount();
+    if (!user?._id) {
+      setSocket(null);
+      setNotifications([]);
+      setUnreadCctvCount(0);
+      return;
     }
-  }, [user?._id, refreshUnreadCount]);
 
-  useEffect(() => {
-    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'https://pms-invoice-backend-2e6w.onrender.com';
+    refreshUnreadCount();
+
+    const socketUrl =
+      process.env.NEXT_PUBLIC_SOCKET_URL ||
+      process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ||
+      'https://pms-invoice-backend-2e6w.onrender.com';
+
     const socketInstance = io(socketUrl, {
       transports: ['websocket', 'polling']
     });
@@ -81,10 +88,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (activeProperty?._id) {
         socketInstance.emit('join_property', activeProperty._id);
       }
-      if (user?._id) {
-        socketInstance.emit('join_user', user._id);
-      }
-      if (user?.primaryRole) {
+      socketInstance.emit('join_user', user._id);
+      if (user.primaryRole) {
         socketInstance.emit('join_role', user.primaryRole);
       }
     });
@@ -114,7 +119,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setNotifications(prev => [newAlert, ...prev.slice(0, 19)]);
       setUnreadCctvCount(prev => prev + 1);
 
-      // Play soft notification beep if audio context is permitted
       try {
         if (typeof window !== 'undefined' && 'AudioContext' in window) {
           const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -129,20 +133,20 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           osc.start();
           osc.stop(ctx.currentTime + 0.3);
         }
-      } catch (e) {
+      } catch {
         // audio blocked by browser policy until gesture
       }
     });
 
     socketInstance.on('cctv.notification.acknowledged', (data: any) => {
-      setNotifications(prev => prev.map(n => 
+      setNotifications(prev => prev.map(n =>
         n.notificationId === data.notificationId ? { ...n, status: 'ACKNOWLEDGED' } : n
       ));
       refreshUnreadCount();
     });
 
     socketInstance.on('cctv.notification.resolved', (data: any) => {
-      setNotifications(prev => prev.map(n => 
+      setNotifications(prev => prev.map(n =>
         n.notificationId === data.notificationId ? { ...n, status: 'RESOLVED' } : n
       ));
       refreshUnreadCount();
@@ -179,7 +183,6 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setNotifications(prev => [onlineAlert, ...prev.slice(0, 19)]);
     });
 
-    // Standard business events
     const handleEvent = (eventTitle: string) => (data: any) => {
       setNotifications(prev => [
         {
@@ -208,8 +211,16 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
   }, [user?._id, user?.primaryRole, organisation?._id, activeProperty?._id, refreshUnreadCount]);
 
+  const contextValue = useMemo<SocketContextType>(() => ({
+    socket,
+    notifications,
+    unreadCctvCount,
+    clearNotifications,
+    refreshUnreadCount,
+  }), [socket, notifications, unreadCctvCount, clearNotifications, refreshUnreadCount]);
+
   return (
-    <SocketContext.Provider value={{ socket, notifications, unreadCctvCount, clearNotifications, refreshUnreadCount }}>
+    <SocketContext.Provider value={contextValue}>
       {children}
     </SocketContext.Provider>
   );

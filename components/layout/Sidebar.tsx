@@ -1,15 +1,55 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  LayoutDashboard,
+  Gauge,
+  Network,
+  Building2,
+  Users,
+  ShieldCheck,
+  Receipt,
+  PlusCircle,
+  CreditCard,
+  Mail,
+  SlidersHorizontal,
+  TrendingUp,
+  Bell,
+  Settings,
+  DoorOpen,
+  UserCheck,
+  CalendarCheck2,
+  SquareParking,
+  Wrench,
+  MessageSquare,
+  FileText,
+  Video,
+  ClipboardCheck,
+  Cpu,
+  Store,
+  Layers,
+  LayoutGrid,
+  Home,
+  Briefcase,
+  Laptop,
+  LogOut,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
+
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
 
 interface NavItem {
   name: string;
   href: string;
-  icon: string;
+  icon: LucideIcon;
   badge?: string | number;
   roles?: string[];
   propertyTypes?: string[];
@@ -23,8 +63,7 @@ interface NavSection {
 
 interface PropertyTypeConfig {
   badgeLabel: string;
-  badgeClass: string;
-  icon: string;
+  icon: LucideIcon;
   infrastructureTitle: string;
   buildingsLabel: string;
   floorsLabel: string;
@@ -46,8 +85,7 @@ interface PropertyTypeConfig {
 const PROPERTY_CONFIGS: Record<string, PropertyTypeConfig> = {
   RESIDENTIAL: {
     badgeLabel: 'Residential Society',
-    badgeClass: 'bg-success text-white',
-    icon: 'bi-house-heart-fill',
+    icon: Home,
     infrastructureTitle: 'Towers & Spaces',
     buildingsLabel: 'Towers & Wings',
     floorsLabel: 'Floors',
@@ -63,12 +101,11 @@ const PROPERTY_CONFIGS: Record<string, PropertyTypeConfig> = {
     visitorsLabel: 'Visitor & Maid Passes',
     parkingLabel: 'Resident Parking Bays',
     maintenanceTitle: 'Society Helpdesk',
-    complaintsLabel: 'Complaints & Requests'
+    complaintsLabel: 'Complaints & Requests',
   },
   COMMERCIAL: {
     badgeLabel: 'Commercial Real Estate',
-    badgeClass: 'bg-primary text-white',
-    icon: 'bi-briefcase-fill',
+    icon: Briefcase,
     infrastructureTitle: 'Towers & Leasable Space',
     buildingsLabel: 'Office Towers & Blocks',
     floorsLabel: 'Floor Plates',
@@ -84,12 +121,11 @@ const PROPERTY_CONFIGS: Record<string, PropertyTypeConfig> = {
     visitorsLabel: 'Employee & Guest Badges',
     parkingLabel: 'Reserved Tenant Parking',
     maintenanceTitle: 'Facilities & SLA',
-    complaintsLabel: 'Facility SLA Tickets'
+    complaintsLabel: 'Facility SLA Tickets',
   },
   COWORKING: {
     badgeLabel: 'Co-working Hub',
-    badgeClass: 'bg-warning text-dark',
-    icon: 'bi-laptop-fill',
+    icon: Laptop,
     infrastructureTitle: 'Hub & Workspaces',
     buildingsLabel: 'Hubs & Centres',
     floorsLabel: 'Floors & Zones',
@@ -105,12 +141,11 @@ const PROPERTY_CONFIGS: Record<string, PropertyTypeConfig> = {
     visitorsLabel: 'Guest Check-in & Passes',
     parkingLabel: 'Member Parking Slots',
     maintenanceTitle: 'Workspace Helpdesk',
-    complaintsLabel: 'Helpdesk & Requests'
+    complaintsLabel: 'Helpdesk & Requests',
   },
   ALL: {
     badgeLabel: 'Multi-Property PMS',
-    badgeClass: 'bg-secondary text-white',
-    icon: 'bi-buildings-fill',
+    icon: Building2,
     infrastructureTitle: 'Infrastructure & Spaces',
     buildingsLabel: 'Buildings & Blocks',
     floorsLabel: 'Floors',
@@ -126,25 +161,64 @@ const PROPERTY_CONFIGS: Record<string, PropertyTypeConfig> = {
     visitorsLabel: 'Visitors & Gate Passes',
     parkingLabel: 'Parking Bays',
     maintenanceTitle: 'Facility Maintenance',
-    complaintsLabel: 'Complaints & SLA'
-  }
+    complaintsLabel: 'Complaints & SLA',
+  },
 };
 
-export const Sidebar: React.FC = () => {
+const HREF_TO_MODULE_KEY: Record<string, string> = {
+  '/dashboard': 'dashboard',
+  '/properties': 'properties',
+  '/users': 'users',
+  '/roles': 'roles',
+  '/buildings': 'buildings',
+  '/floors': 'floors',
+  '/units': 'units',
+  '/occupancies': 'occupancies',
+  '/allocations': 'allocations',
+  '/residents': 'residents',
+  '/agreements': 'agreements',
+  '/invoices/dashboard': 'invoice_dashboard',
+  '/invoices': 'invoices',
+  '/invoices/create': 'invoice_create',
+  '/invoices/customers': 'invoice_customers',
+  '/invoices/payments': 'invoice_payments',
+  '/invoices/emails': 'invoice_emails',
+  '/invoices/settings': 'invoice_settings',
+  '/bookings': 'bookings',
+  '/cctv': 'cctv',
+  '/billing': 'billing',
+  '/visitors': 'visitors',
+  '/parking': 'parking',
+  '/complaints': 'complaints',
+  '/work-orders': 'work_orders',
+  '/assets-amc': 'assets_amc',
+  '/vendors': 'vendors',
+  '/reports': 'reports',
+  '/chat': 'chat',
+  '/notifications': 'notifications',
+  '/settings': 'settings',
+};
+
+const SidebarComponent: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   const pathname = usePathname();
-  const { user, organisation, activeProperty, activePropertyType, logout } = useAuth();
+  const { user, organisation, activeProperty, activePropertyType, logout, hasPermission } = useAuth();
   const { notifications } = useSocket();
 
   const primaryRole = user?.primaryRole?.toUpperCase() || (user?.isPlatformAdmin ? 'PLATFORM_OWNER' : 'VIEWER');
   const isPlatformOwner = user?.isPlatformAdmin || primaryRole === 'PLATFORM_OWNER';
   const propType = activePropertyType || activeProperty?.propertyType?.toUpperCase() || organisation?.type?.toUpperCase() || 'ALL';
   const typeConfig = PROPERTY_CONFIGS[propType] || PROPERTY_CONFIGS.ALL;
+  const TypeIcon = typeConfig.icon;
 
-  const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+  const isActive = (path: string) => {
+    if (path === '/invoices') {
+      return pathname === '/invoices';
+    }
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
 
   // Role categorization helpers
   const isOrgAdmin = ['ORGANISATION_OWNER', 'ORGANISATION_ADMIN'].includes(primaryRole);
-  const isManager = primaryRole === 'PROPERTY_MANAGER' || isOrgAdmin || isPlatformOwner;
   const isResident = primaryRole === 'RESIDENT';
   const isTenant = ['TENANT', 'COMMERCIAL_TENANT'].includes(primaryRole);
   const isMember = ['MEMBER', 'COWORKING_MEMBER'].includes(primaryRole);
@@ -161,20 +235,20 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Tax Invoice Operations',
           items: [
-            { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: 'bi-speedometer' },
-            { name: 'All Tax Invoices', href: '/invoices', icon: 'bi-receipt' },
-            { name: 'Create Tax Invoice', href: '/invoices/create', icon: 'bi-plus-circle' },
-            { name: 'Customer Directory', href: '/invoices/customers', icon: 'bi-people' }
-          ]
+            { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: Gauge },
+            { name: 'All Tax Invoices', href: '/invoices', icon: Receipt },
+            { name: 'Create Tax Invoice', href: '/invoices/create', icon: PlusCircle },
+            { name: 'Customer Directory', href: '/invoices/customers', icon: Users },
+          ],
         },
         {
           title: 'Payments & Automation',
           items: [
-            { name: 'Cashfree Payment Links', href: '/invoices/payments', icon: 'bi-credit-card-2-front' },
-            { name: 'Email Automation Logs', href: '/invoices/emails', icon: 'bi-envelope-paper' },
-            { name: 'Invoice & Gateway Settings', href: '/invoices/settings', icon: 'bi-sliders' }
-          ]
-        }
+            { name: 'Cashfree Payment Links', href: '/invoices/payments', icon: CreditCard },
+            { name: 'Email Automation Logs', href: '/invoices/emails', icon: Mail },
+            { name: 'Invoice & Gateway Settings', href: '/invoices/settings', icon: SlidersHorizontal },
+          ],
+        },
       ];
     }
 
@@ -184,38 +258,38 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Platform Overview',
           items: [
-            { name: 'Global Dashboard', href: '/dashboard', icon: 'bi-speedometer2' }
-          ]
+            { name: 'Global Dashboard', href: '/dashboard', icon: LayoutDashboard },
+          ],
         },
         {
           title: 'Platform Governance',
           items: [
-            { name: 'Organisations', href: '/organisations', icon: 'bi-diagram-3' },
-            { name: 'Properties', href: '/properties', icon: 'bi-building' },
-            { name: 'Global Users & Staff', href: '/users', icon: 'bi-person-lines-fill' },
-            { name: 'Roles & RBAC Matrix', href: '/roles', icon: 'bi-shield-lock' }
-          ]
+            { name: 'Organisations', href: '/organisations', icon: Network },
+            { name: 'Properties', href: '/properties', icon: Building2 },
+            { name: 'Global Users & Staff', href: '/users', icon: Users },
+            { name: 'Roles & RBAC Matrix', href: '/roles', icon: ShieldCheck },
+          ],
         },
         {
           title: 'Tax Invoices & Cashfree',
           items: [
-            { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: 'bi-speedometer' },
-            { name: 'All Invoices', href: '/invoices', icon: 'bi-receipt' },
-            { name: 'Create Invoice', href: '/invoices/create', icon: 'bi-plus-circle' },
-            { name: 'Customers', href: '/invoices/customers', icon: 'bi-people' },
-            { name: 'Transactions', href: '/invoices/payments', icon: 'bi-credit-card-2-front' },
-            { name: 'Email History', href: '/invoices/emails', icon: 'bi-envelope-paper' },
-            { name: 'Invoice Settings', href: '/invoices/settings', icon: 'bi-sliders' }
-          ]
+            { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: Gauge },
+            { name: 'All Invoices', href: '/invoices', icon: Receipt },
+            { name: 'Create Invoice', href: '/invoices/create', icon: PlusCircle },
+            { name: 'Customers', href: '/invoices/customers', icon: Users },
+            { name: 'Transactions', href: '/invoices/payments', icon: CreditCard },
+            { name: 'Email History', href: '/invoices/emails', icon: Mail },
+            { name: 'Invoice Settings', href: '/invoices/settings', icon: SlidersHorizontal },
+          ],
         },
         {
           title: 'Intelligence & Audit',
           items: [
-            { name: 'Global Analytics', href: '/reports', icon: 'bi-graph-up-arrow' },
-            { name: 'Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'Platform Settings', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Global Analytics', href: '/reports', icon: TrendingUp },
+            { name: 'Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'Platform Settings', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -225,28 +299,28 @@ export const Sidebar: React.FC = () => {
         {
           title: 'My Residence',
           items: [
-            { name: 'Resident Dashboard', href: '/dashboard', icon: 'bi-speedometer2' },
-            { name: 'My Flat / Space', href: '/units', icon: 'bi-door-open' }
-          ]
+            { name: 'Resident Dashboard', href: '/dashboard', icon: LayoutDashboard },
+            { name: 'My Flat / Space', href: '/units', icon: DoorOpen },
+          ],
         },
         {
           title: 'Daily Services & Gate',
           items: [
-            { name: 'Visitor Passes', href: '/visitors', icon: 'bi-person-badge' },
-            { name: 'Amenity Bookings', href: '/bookings', icon: 'bi-calendar2-check' },
-            { name: 'Maintenance Bills', href: '/billing', icon: 'bi-receipt' },
-            { name: 'My Parking Slot', href: '/parking', icon: 'bi-p-square' }
-          ]
+            { name: 'Visitor Passes', href: '/visitors', icon: UserCheck },
+            { name: 'Amenity Bookings', href: '/bookings', icon: CalendarCheck2 },
+            { name: 'Maintenance Bills', href: '/billing', icon: Receipt },
+            { name: 'My Parking Slot', href: '/parking', icon: SquareParking },
+          ],
         },
         {
           title: 'Helpdesk & Community',
           items: [
-            { name: 'Complaints & Requests', href: '/complaints', icon: 'bi-tools' },
-            { name: 'Society Chat', href: '/chat', icon: 'bi-chat-dots-fill', badge: 'Live' },
-            { name: 'Alerts', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'My Profile', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Complaints & Requests', href: '/complaints', icon: Wrench },
+            { name: 'Society Chat', href: '/chat', icon: MessageSquare, badge: 'Live' },
+            { name: 'Alerts', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'My Profile', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -256,29 +330,29 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Tenant Workspace',
           items: [
-            { name: 'Tenant Dashboard', href: '/dashboard', icon: 'bi-speedometer2' },
-            { name: 'Leased Offices', href: '/units', icon: 'bi-door-open' },
-            { name: 'Master Leases', href: '/agreements', icon: 'bi-file-earmark-text' }
-          ]
+            { name: 'Tenant Dashboard', href: '/dashboard', icon: LayoutDashboard },
+            { name: 'Leased Offices', href: '/units', icon: DoorOpen },
+            { name: 'Master Leases', href: '/agreements', icon: FileText },
+          ],
         },
         {
           title: 'Operations & Access',
           items: [
-            { name: 'Employee & Guest Passes', href: '/visitors', icon: 'bi-person-badge' },
-            { name: 'Conference Bookings', href: '/bookings', icon: 'bi-calendar2-check' },
-            { name: 'CAM & Rent Invoices', href: '/billing', icon: 'bi-receipt' },
-            { name: 'Reserved Parking', href: '/parking', icon: 'bi-p-square' }
-          ]
+            { name: 'Employee & Guest Passes', href: '/visitors', icon: UserCheck },
+            { name: 'Conference Bookings', href: '/bookings', icon: CalendarCheck2 },
+            { name: 'CAM & Rent Invoices', href: '/billing', icon: Receipt },
+            { name: 'Reserved Parking', href: '/parking', icon: SquareParking },
+          ],
         },
         {
           title: 'Support & Comms',
           items: [
-            { name: 'Facility Tickets', href: '/complaints', icon: 'bi-tools' },
-            { name: 'Management Chat', href: '/chat', icon: 'bi-chat-dots-fill', badge: 'Live' },
-            { name: 'Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'Account Settings', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Facility Tickets', href: '/complaints', icon: Wrench },
+            { name: 'Management Chat', href: '/chat', icon: MessageSquare, badge: 'Live' },
+            { name: 'Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'Account Settings', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -288,27 +362,27 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Member Hub',
           items: [
-            { name: 'Member Dashboard', href: '/dashboard', icon: 'bi-speedometer2' },
-            { name: 'My Desks & Cabins', href: '/units', icon: 'bi-door-open' }
-          ]
+            { name: 'Member Dashboard', href: '/dashboard', icon: LayoutDashboard },
+            { name: 'My Desks & Cabins', href: '/units', icon: DoorOpen },
+          ],
         },
         {
           title: 'Reservations & Dues',
           items: [
-            { name: 'Book Room / Desk', href: '/bookings', icon: 'bi-calendar2-check' },
-            { name: 'Membership Invoices', href: '/billing', icon: 'bi-receipt' },
-            { name: 'Guest Check-in', href: '/visitors', icon: 'bi-person-badge' }
-          ]
+            { name: 'Book Room / Desk', href: '/bookings', icon: CalendarCheck2 },
+            { name: 'Membership Invoices', href: '/billing', icon: Receipt },
+            { name: 'Guest Check-in', href: '/visitors', icon: UserCheck },
+          ],
         },
         {
           title: 'Help & Networking',
           items: [
-            { name: 'Helpdesk Tickets', href: '/complaints', icon: 'bi-tools' },
-            { name: 'Coworking Chat', href: '/chat', icon: 'bi-chat-dots-fill', badge: 'Live' },
-            { name: 'Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'Preferences', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Helpdesk Tickets', href: '/complaints', icon: Wrench },
+            { name: 'Coworking Chat', href: '/chat', icon: MessageSquare, badge: 'Live' },
+            { name: 'Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'Preferences', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -318,20 +392,20 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Gate Security Operations',
           items: [
-            { name: 'Gate Dashboard', href: '/dashboard', icon: 'bi-speedometer2' },
-            { name: 'CCTV Surveillance', href: '/cctv', icon: 'bi-camera-video', badge: 'Live' },
-            { name: 'Visitor Passes & QR', href: '/visitors', icon: 'bi-person-badge' },
-            { name: 'Vehicle & Parking Bay', href: '/parking', icon: 'bi-p-square' }
-          ]
+            { name: 'Gate Dashboard', href: '/dashboard', icon: LayoutDashboard },
+            { name: 'CCTV Surveillance', href: '/cctv', icon: Video, badge: 'Live' },
+            { name: 'Visitor Passes & QR', href: '/visitors', icon: UserCheck },
+            { name: 'Vehicle & Parking Bay', href: '/parking', icon: SquareParking },
+          ],
         },
         {
           title: 'Communications',
           items: [
-            { name: 'Duty Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'Security Chat', href: '/chat', icon: 'bi-chat-dots-fill' },
-            { name: 'Profile', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Duty Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'Security Chat', href: '/chat', icon: MessageSquare },
+            { name: 'Profile', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -341,38 +415,38 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Financial Overview',
           items: [
-            { name: 'Financial Dashboard', href: '/dashboard', icon: 'bi-speedometer2' }
-          ]
+            { name: 'Financial Dashboard', href: '/dashboard', icon: LayoutDashboard },
+          ],
         },
         {
           title: 'Tax Invoices & Cashfree',
           items: [
-            { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: 'bi-speedometer' },
-            { name: 'All Invoices', href: '/invoices', icon: 'bi-receipt' },
-            { name: 'Create Invoice', href: '/invoices/create', icon: 'bi-plus-circle' },
-            { name: 'Customers', href: '/invoices/customers', icon: 'bi-people' },
-            { name: 'Transactions', href: '/invoices/payments', icon: 'bi-credit-card-2-front' },
-            { name: 'Email History', href: '/invoices/emails', icon: 'bi-envelope-paper' },
-            { name: 'Invoice Settings', href: '/invoices/settings', icon: 'bi-sliders' }
-          ]
+            { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: Gauge },
+            { name: 'All Invoices', href: '/invoices', icon: Receipt },
+            { name: 'Create Invoice', href: '/invoices/create', icon: PlusCircle },
+            { name: 'Customers', href: '/invoices/customers', icon: Users },
+            { name: 'Transactions', href: '/invoices/payments', icon: CreditCard },
+            { name: 'Email History', href: '/invoices/emails', icon: Mail },
+            { name: 'Invoice Settings', href: '/invoices/settings', icon: SlidersHorizontal },
+          ],
         },
         {
           title: 'Billing & Contracts',
           items: [
-            { name: 'Billing & Payments', href: '/billing', icon: 'bi-receipt' },
-            { name: 'Agreements & Leases', href: '/agreements', icon: 'bi-file-earmark-text' },
-            { name: 'Occupancy & Units', href: '/units', icon: 'bi-door-open' },
-            { name: 'Residents & Tenants', href: '/residents', icon: 'bi-people' }
-          ]
+            { name: 'Billing & Payments', href: '/billing', icon: Receipt },
+            { name: 'Agreements & Leases', href: '/agreements', icon: FileText },
+            { name: 'Occupancy & Units', href: '/units', icon: DoorOpen },
+            { name: 'Residents & Tenants', href: '/residents', icon: Users },
+          ],
         },
         {
           title: 'Analytics & Audit',
           items: [
-            { name: 'Financial Reports', href: '/reports', icon: 'bi-graph-up-arrow' },
-            { name: 'Audit Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'Settings', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Financial Reports', href: '/reports', icon: TrendingUp },
+            { name: 'Audit Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'Settings', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -382,27 +456,27 @@ export const Sidebar: React.FC = () => {
         {
           title: 'Facility Operations',
           items: [
-            { name: 'Facility Dashboard', href: '/dashboard', icon: 'bi-speedometer2' }
-          ]
+            { name: 'Facility Dashboard', href: '/dashboard', icon: LayoutDashboard },
+          ],
         },
         {
           title: 'Maintenance Execution',
           items: [
-            { name: 'Complaints & SLA', href: '/complaints', icon: 'bi-tools' },
-            { name: 'Work Orders Dispatch', href: '/work-orders', icon: 'bi-clipboard-check' },
-            { name: 'AMC & Assets Registry', href: '/assets-amc', icon: 'bi-cpu' },
-            { name: 'Certified Vendors', href: '/vendors', icon: 'bi-shop' },
-            { name: 'Parking & Bays', href: '/parking', icon: 'bi-p-square' }
-          ]
+            { name: 'Complaints & SLA', href: '/complaints', icon: Wrench },
+            { name: 'Work Orders Dispatch', href: '/work-orders', icon: ClipboardCheck },
+            { name: 'AMC & Assets Registry', href: '/assets-amc', icon: Cpu },
+            { name: 'Certified Vendors', href: '/vendors', icon: Store },
+            { name: 'Parking & Bays', href: '/parking', icon: SquareParking },
+          ],
         },
         {
           title: 'Comms & Tools',
           items: [
-            { name: 'Operations Chat', href: '/chat', icon: 'bi-chat-dots-fill', badge: 'Live' },
-            { name: 'SLA Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-            { name: 'Settings', href: '/settings', icon: 'bi-gear' }
-          ]
-        }
+            { name: 'Operations Chat', href: '/chat', icon: MessageSquare, badge: 'Live' },
+            { name: 'SLA Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+            { name: 'Settings', href: '/settings', icon: Settings },
+          ],
+        },
       ];
     }
 
@@ -411,157 +485,167 @@ export const Sidebar: React.FC = () => {
       {
         title: 'Overview',
         items: [
-          { name: 'Dashboard', href: '/dashboard', icon: 'bi-speedometer2' }
-        ]
-      }
+          { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+        ],
+      },
     ];
 
     if (isOrgAdmin) {
       sections.push({
         title: 'Properties & Teams',
         items: [
-          { name: 'Properties', href: '/properties', icon: 'bi-building' },
-          { name: 'Users & Staff', href: '/users', icon: 'bi-person-lines-fill' },
-          { name: 'Roles & Permissions', href: '/roles', icon: 'bi-shield-lock' }
-        ]
+          { name: 'Properties', href: '/properties', icon: Building2 },
+          { name: 'Users & Staff', href: '/users', icon: Users },
+          { name: 'Roles & Permissions', href: '/roles', icon: ShieldCheck },
+        ],
       });
     } else if (primaryRole === 'PROPERTY_MANAGER') {
       sections.push({
         title: 'Properties & Staff',
         items: [
-          { name: 'Properties', href: '/properties', icon: 'bi-building' },
-          { name: 'Users & Staff', href: '/users', icon: 'bi-person-lines-fill' }
-        ]
+          { name: 'Properties', href: '/properties', icon: Building2 },
+          { name: 'Users & Staff', href: '/users', icon: Users },
+        ],
       });
     }
 
     sections.push({
       title: typeConfig.infrastructureTitle,
       items: [
-        { name: typeConfig.buildingsLabel, href: '/buildings', icon: 'bi-houses' },
-        { name: typeConfig.floorsLabel, href: '/floors', icon: 'bi-layers' },
-        { name: typeConfig.unitsLabel, href: '/units', icon: 'bi-door-open' }
-      ]
+        { name: typeConfig.buildingsLabel, href: '/buildings', icon: Building2 },
+        { name: typeConfig.floorsLabel, href: '/floors', icon: Layers },
+        { name: typeConfig.unitsLabel, href: '/units', icon: DoorOpen },
+      ],
     });
 
     sections.push({
       title: typeConfig.occupancyTitle,
       items: [
-        {
-          name: typeConfig.occupanciesLabel,
-          href: '/occupancies',
-          icon: 'bi-person-check-fill'
-        },
-        {
-          name: typeConfig.allocationsLabel,
-          href: '/allocations',
-          icon: 'bi-grid-3x3-gap'
-        },
-        {
-          name: typeConfig.residentsLabel,
-          href: '/residents',
-          icon: 'bi-people'
-        },
-        {
-          name: typeConfig.agreementsLabel,
-          href: '/agreements',
-          icon: 'bi-file-earmark-text'
-        }
-      ]
+        { name: typeConfig.occupanciesLabel, href: '/occupancies', icon: UserCheck },
+        { name: typeConfig.allocationsLabel, href: '/allocations', icon: LayoutGrid },
+        { name: typeConfig.residentsLabel, href: '/residents', icon: Users },
+        { name: typeConfig.agreementsLabel, href: '/agreements', icon: FileText },
+      ],
     });
 
     sections.push({
       title: 'Tax Invoice Management',
       items: [
-        { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: 'bi-speedometer' },
-        { name: 'All Invoices', href: '/invoices', icon: 'bi-receipt' },
-        { name: 'Create Invoice', href: '/invoices/create', icon: 'bi-plus-circle' },
-        { name: 'Customers', href: '/invoices/customers', icon: 'bi-people' },
-        { name: 'Payment Transactions', href: '/invoices/payments', icon: 'bi-credit-card-2-front' },
-        { name: 'Email History', href: '/invoices/emails', icon: 'bi-envelope-paper' },
-        { name: 'Invoice Settings', href: '/invoices/settings', icon: 'bi-sliders' }
-      ]
+        { name: 'Invoice Dashboard', href: '/invoices/dashboard', icon: Gauge },
+        { name: 'All Invoices', href: '/invoices', icon: Receipt },
+        { name: 'Create Invoice', href: '/invoices/create', icon: PlusCircle },
+        { name: 'Customers', href: '/invoices/customers', icon: Users },
+        { name: 'Payment Transactions', href: '/invoices/payments', icon: CreditCard },
+        { name: 'Email History', href: '/invoices/emails', icon: Mail },
+        { name: 'Invoice Settings', href: '/invoices/settings', icon: SlidersHorizontal },
+      ],
     });
 
     sections.push({
       title: typeConfig.servicesTitle,
       items: [
-        { name: typeConfig.bookingsLabel, href: '/bookings', icon: 'bi-calendar2-check' },
-        { name: 'CCTV Surveillance', href: '/cctv', icon: 'bi-camera-video', badge: 'Live' },
-        { name: typeConfig.billingLabel, href: '/billing', icon: 'bi-receipt' },
-        { name: typeConfig.visitorsLabel, href: '/visitors', icon: 'bi-person-badge' },
-        { name: typeConfig.parkingLabel, href: '/parking', icon: 'bi-p-square' }
-      ]
+        { name: typeConfig.bookingsLabel, href: '/bookings', icon: CalendarCheck2 },
+        { name: 'CCTV Surveillance', href: '/cctv', icon: Video, badge: 'Live' },
+        { name: typeConfig.billingLabel, href: '/billing', icon: Receipt },
+        { name: typeConfig.visitorsLabel, href: '/visitors', icon: UserCheck },
+        { name: typeConfig.parkingLabel, href: '/parking', icon: SquareParking },
+      ],
     });
 
     sections.push({
       title: typeConfig.maintenanceTitle,
       items: [
-        { name: typeConfig.complaintsLabel, href: '/complaints', icon: 'bi-tools' },
-        { name: 'Work Orders', href: '/work-orders', icon: 'bi-clipboard-check' },
-        { name: 'AMC & Assets', href: '/assets-amc', icon: 'bi-cpu' },
-        { name: 'Certified Vendors', href: '/vendors', icon: 'bi-shop' }
-      ]
+        { name: typeConfig.complaintsLabel, href: '/complaints', icon: Wrench },
+        { name: 'Work Orders', href: '/work-orders', icon: ClipboardCheck },
+        { name: 'AMC & Assets', href: '/assets-amc', icon: Cpu },
+        { name: 'Certified Vendors', href: '/vendors', icon: Store },
+      ],
     });
 
     sections.push({
       title: 'Intelligence & Comms',
       items: [
-        { name: 'Reports & Analytics', href: '/reports', icon: 'bi-graph-up-arrow' },
-        { name: 'Live Chat', href: '/chat', icon: 'bi-chat-dots-fill', badge: 'Live' },
-        { name: 'Notifications', href: '/notifications', icon: 'bi-bell', badge: notifications.length || undefined },
-        { name: 'Settings', href: '/settings', icon: 'bi-gear' }
-      ]
+        { name: 'Reports & Analytics', href: '/reports', icon: TrendingUp },
+        { name: 'Live Chat', href: '/chat', icon: MessageSquare, badge: 'Live' },
+        { name: 'Notifications', href: '/notifications', icon: Bell, badge: notifications.length || undefined },
+        { name: 'Settings', href: '/settings', icon: Settings },
+      ],
     });
 
     return sections;
   };
 
-  const navSections = getNavSections();
-
-  // Color mapping for roles
-  const getRoleBadgeClass = () => {
-    if (isPlatformOwner) return 'bg-purple-subtle text-purple border-purple-subtle';
-    if (isOrgAdmin) return 'bg-primary-subtle text-primary border-primary-subtle';
-    if (primaryRole === 'PROPERTY_MANAGER') return 'bg-info-subtle text-info border-info-subtle';
-    if (isResident) return 'bg-success-subtle text-success border-success-subtle';
-    if (isTenant) return 'bg-teal-subtle text-teal border-teal-subtle';
-    if (isMember) return 'bg-warning-subtle text-warning border-warning-subtle';
-    if (isSecurity) return 'bg-dark-subtle text-dark border-dark-subtle';
-    return 'bg-secondary-subtle text-secondary border-secondary-subtle';
-  };
+  const notifCount = notifications.length;
+  const hasExplicitModulePerms = Array.isArray(user?.modulePermissions);
+  const navSections = useMemo(
+    () => {
+      const rawSections = getNavSections();
+      if (!hasExplicitModulePerms || isPlatformOwner || primaryRole === 'ORGANISATION_OWNER') {
+        return rawSections;
+      }
+      return rawSections
+        .map((sec) => ({
+          ...sec,
+          items: sec.items.filter((item) => {
+            const modKey = HREF_TO_MODULE_KEY[item.href];
+            if (!modKey) return true;
+            return hasPermission(modKey, modKey === 'invoice_create' ? 'create' : 'view');
+          }),
+        }))
+        .filter((sec) => sec.items.length > 0);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isTaxInvoiceOnly, isPlatformOwner, isResident, isTenant, isMember, isSecurity, isAccountant, isFacility, isOrgAdmin, primaryRole, propType, notifCount, hasExplicitModulePerms, user?.modulePermissions, hasPermission]
+  );
+  const displayName = user?.fullName || `${user?.firstName || 'User'} ${user?.lastName || ''}`.trim();
+  const userInitial = (user?.firstName?.[0] || displayName[0] || 'U').toUpperCase();
 
   return (
-    <aside className="pms-sidebar d-flex flex-column">
-      {/* Brand */}
-      <div className="brand">
-        <div className="bg-primary text-white rounded d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style={{ width: 30, height: 30 }}>
-          <i className="bi bi-buildings-fill" style={{ fontSize: '0.95rem' }}></i>
-        </div>
-        <div className="flex-grow-1 overflow-hidden">
-          <h6 className="mb-0 text-white fw-bold text-truncate" style={{ fontSize: '0.88rem', letterSpacing: '0.02em', lineHeight: 1.2 }} title={organisation?.name || 'Mirai PMS'}>
-            {organisation?.name || 'Mirai PMS'}
-          </h6>
-          {organisation?.type && (
-            <div className="text-secondary text-truncate" style={{ fontSize: '0.64rem', lineHeight: 1, letterSpacing: '0.04em' }}>
-              {organisation.type}
-            </div>
-          )}
-        </div>
+    <aside className={`pms-sidebar ${isOpen ? 'is-open' : ''}`} aria-label="Main navigation">
+      {/* Fixed Brand Header */}
+      <div className="pms-sidebar-brand">
+        <Link
+          href="/dashboard"
+          className="pms-brand-link"
+          onClick={onClose}
+          title={organisation?.name || 'Mirai PMS'}
+        >
+          <span className="pms-brand-icon" aria-hidden="true">
+            <Building2 size={18} strokeWidth={2} />
+          </span>
+          <span className="pms-brand-text">
+            <span className="pms-brand-name">
+              {organisation?.name || 'Mirai PMS'}
+            </span>
+            {organisation?.type && (
+              <span className="pms-brand-subtitle">
+                {organisation.type}
+              </span>
+            )}
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          className="pms-sidebar-close"
+          onClick={onClose}
+          aria-label="Close navigation menu"
+          title="Close menu"
+        >
+          <X size={18} strokeWidth={1.9} />
+        </button>
       </div>
 
       {/* Dynamic Property Mode Banner */}
       {!isPlatformOwner && !isTaxInvoiceOnly && (
-        <div className="px-3 pt-2 pb-1">
-          <div className="d-flex align-items-center justify-content-between p-1 px-2 rounded-2 bg-white bg-opacity-10 border border-white border-opacity-10">
-            <div className="d-flex align-items-center gap-1 overflow-hidden">
-              <i className={`bi ${typeConfig.icon} text-info`} style={{ fontSize: '0.78rem' }}></i>
-              <span className="text-white small fw-semibold text-truncate" style={{ fontSize: '0.68rem', letterSpacing: '0.02em' }}>
-                {typeConfig.badgeLabel}
-              </span>
-            </div>
+        <div className="pms-sidebar-banner-wrap">
+          <div className="pms-sidebar-banner">
+            <span className="pms-sidebar-banner-main">
+              <TypeIcon size={14} strokeWidth={1.9} className="pms-sidebar-banner-icon" />
+              <span className="pms-sidebar-banner-label">{typeConfig.badgeLabel}</span>
+            </span>
             {activeProperty?.name && (
-              <span className="badge bg-white bg-opacity-20 text-white text-truncate ms-1" style={{ fontSize: '0.6rem', maxWidth: '85px' }} title={activeProperty.name}>
+              <span className="pms-sidebar-banner-chip" title={activeProperty.name}>
                 {activeProperty.code || activeProperty.name}
               </span>
             )}
@@ -571,81 +655,79 @@ export const Sidebar: React.FC = () => {
 
       {/* Tax Invoice Specialist Dedicated Mode Banner */}
       {isTaxInvoiceOnly && (
-        <div className="px-3 pt-2 pb-1">
-          <div className="d-flex align-items-center justify-content-between p-1 px-2 rounded-2 bg-primary bg-opacity-25 border border-primary border-opacity-40">
-            <div className="d-flex align-items-center gap-1 overflow-hidden">
-              <i className="bi bi-receipt-cutoff text-warning" style={{ fontSize: '0.82rem' }}></i>
-              <span className="text-white small fw-semibold text-truncate" style={{ fontSize: '0.68rem', letterSpacing: '0.02em' }}>
-                Tax & Payment Suite
-              </span>
-            </div>
-            <span className="badge bg-success text-white" style={{ fontSize: '0.6rem' }}>
+        <div className="pms-sidebar-banner-wrap">
+          <div className="pms-sidebar-banner pms-sidebar-banner--accent">
+            <span className="pms-sidebar-banner-main">
+              <Receipt size={14} strokeWidth={1.9} className="pms-sidebar-banner-icon" />
+              <span className="pms-sidebar-banner-label">Tax &amp; Payment Suite</span>
+            </span>
+            <span className="pms-sidebar-banner-chip pms-sidebar-banner-chip--success">
               Cashfree
             </span>
           </div>
         </div>
       )}
 
-      {/* Navigation Modules (Role & Permission filtered) */}
-      <div className="flex-grow-1 py-2 overflow-auto" style={{ scrollbarWidth: 'thin' }}>
-        {navSections.map((sec, secIdx) => (
-          <div key={secIdx} className="mb-2">
-            <div className="nav-category">
-              {sec.title}
+      {/* Independently Scrollable Navigation List */}
+      <nav className="pms-sidebar-nav" aria-label="Sidebar sections">
+        {navSections.map((sec) => (
+          <div key={sec.title} className="pms-nav-group">
+            <div className="pms-nav-category">{sec.title}</div>
+            <div className="pms-nav-list">
+              {sec.items.map((item) => {
+                const active = isActive(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={`${sec.title}-${item.href}`}
+                    href={item.href}
+                    onClick={onClose}
+                    className={`pms-nav-link ${active ? 'active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    title={item.name}
+                  >
+                    <Icon size={17} strokeWidth={active ? 2 : 1.75} className="pms-nav-icon" />
+                    <span className="pms-nav-label">{item.name}</span>
+                    {item.badge !== undefined && (
+                      <span
+                        className={`pms-nav-badge ${
+                          item.badge === 'Live' ? 'pms-nav-badge--live' : 'pms-nav-badge--count'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
-            {sec.items.map((item, itemIdx) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={itemIdx}
-                  href={item.href}
-                  className={`nav-link ${active ? 'active' : ''}`}
-                >
-                  <i className={`bi ${item.icon}`}></i>
-                  <span className="flex-grow-1 text-truncate">{item.name}</span>
-                  {item.badge !== undefined && (
-                    <span
-                      className={`badge rounded-pill ${
-                        item.badge === 'Live' ? 'bg-danger text-white' : 'bg-primary text-white'
-                      }`}
-                      style={{ fontSize: '0.65rem' }}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
           </div>
         ))}
-      </div>
+      </nav>
 
-      {/* Sidebar Footer User Profile */}
-      <div className="p-3 border-top border-secondary border-opacity-25 bg-black bg-opacity-25 d-flex align-items-center justify-content-between">
-        <div className="d-flex align-items-center gap-2 overflow-hidden">
-          <div
-            className="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
-            style={{ width: 32, height: 32, fontSize: '0.8rem' }}
-          >
-            {user?.firstName?.[0] || 'U'}
+      {/* Fixed Bottom User Profile */}
+      <div className="pms-sidebar-footer">
+        <div className="pms-sidebar-user" title={`${displayName} (${user?.email || ''})`}>
+          <div className="pms-sidebar-avatar" aria-hidden="true">
+            {userInitial}
           </div>
-          <div className="overflow-hidden">
-            <div className="text-white small fw-semibold text-truncate" style={{ fontSize: '0.8rem' }}>
-              {user?.fullName || `${user?.firstName || 'Logged in'} ${user?.lastName || ''}`}
-            </div>
-            <div className="text-secondary text-truncate" style={{ fontSize: '0.7rem' }}>
-              {user?.email || 'authenticated'}
-            </div>
+          <div className="pms-sidebar-user-meta">
+            <div className="pms-sidebar-user-name">{displayName}</div>
+            <div className="pms-sidebar-user-email">{user?.email || 'authenticated'}</div>
           </div>
         </div>
         <button
+          type="button"
           onClick={logout}
-          className="btn btn-link text-secondary p-1 hover-text-danger flex-shrink-0"
+          className="pms-sidebar-logout"
           title="Sign Out"
+          aria-label="Sign Out"
         >
-          <i className="bi bi-box-arrow-right fs-5"></i>
+          <LogOut size={17} strokeWidth={1.85} />
         </button>
       </div>
     </aside>
   );
 };
+
+export const Sidebar = React.memo(SidebarComponent);
